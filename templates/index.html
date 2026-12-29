@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdLens - AI Advertisement Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="container">
+    <header>
+        <h1>AdLens</h1>
+        <p>AI-powered advertisement analysis</p>
+    </header>
+
+    <section class="card">
+        <h2>Analyze your advertisement</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <label for="ad_image">Upload advertisement</label>
+            <input id="ad_image" type="file" name="ad_image"
+                   accept=".png,.jpg,.jpeg,.webp" required>
+
+            <label for="persona">Select target persona</label>
+            <select id="persona" name="persona">
+                {% for persona in personas %}
+                <option value="{{ persona }}">{{ persona }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Analyze Ad</button>
+        </form>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    </section>
+
+    {% if result %}
+    <section class="card">
+        <h2>Analysis Results</h2>
+
+        <div class="result">
+            <h3>Overall Ad Score</h3>
+            <p class="score">{{ result.overall_score }} / 5</p>
+        </div>
+
+        <div class="result">
+            <h3>Persona-Specific Score</h3>
+            <p><strong>Audience:</strong> {{ result.persona }}</p>
+            {% if result.persona_score is not none %}
+                <p class="score">{{ result.persona_score }} / 5</p>
+            {% else %}
+                <p>No trained score exists for this persona. Add persona-specific ratings and retrain the model.</p>
+            {% endif %}
+        </div>
+
+        <div class="result">
+            <h3>AI-Identified Weak Areas and Improvement Suggestions</h3>
+            <p class="description">{{ result.feedback }}</p>
+        </div>
+
+        <div class="result">
+            <h3>Visual Description</h3>
+            <p>{{ result.visual_description }}</p>
+        </div>
+
+        <div class="result">
+            <h3>Text Detected in Advertisement</h3>
+            <p>{{ result.ad_text }}</p>
+        </div>
+
+        <p class="notice">
+            Scores are model predictions. AI feedback may be imperfect
+            and should be reviewed.
+        </p>
+    </section>
+    {% endif %}
+</main>
+</body>
+</html>
